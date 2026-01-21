@@ -4,6 +4,12 @@ metadata:
   description: "Subcategory classification rules for financial transactions"
 
 subcategory_rules:
+  # Investimentos - Seguro de Vida
+  - id: invest_seguro_vida
+    parent_categoria: "📈 Investimentos"
+    match: { type: contains, value: "PRUDENTIAL SEG" }
+    set:  { subcategoria: "Seguro de Vida", conf: 0.95, reason: "Subcategoria: Seguro de Vida" }
+
   # Seguros
   - id: seg_prudential
     parent_categoria: "Seguros"

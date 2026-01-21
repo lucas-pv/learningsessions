@@ -1,97 +1,1008 @@
 metadata:
-  version: "1.0"
-  effective_date: "2026-01-20"
-  description: "Category classification rules for financial transactions"
+  version: "4.0"
+  effective_date: "2026-01-21"
+  description: "Nova taxonomia v4.0: 11 categorias principais + 40+ subcategorias estruturadas"
 
+# Mapeamento de categorias principais e suas subcategorias
+categories:
+  "🏠 Moradia":
+    emoji: "🏠"
+    subcategories:
+      "1.0 Aluguel / Financiamento": "mortgage/rent"
+      "1.1 Condomínio": "condo"
+      "1.2 IPTU": "property_tax"
+      "1.3 Energia": "electricity"
+      "1.4 Água": "water"
+      "1.5 Gás": "gas"
+      "1.6 Internet": "internet"
+      "1.7 Manutenção": "maintenance"
+      "1.8 Pequenas Compras": "small_purchases"
+
+  "🍽 Alimentação":
+    emoji: "🍽"
+    subcategories:
+      "2.1 Supermercado": "supermarket"
+      "2.2 Feira": "farmer_market"
+      "2.3 Restaurante": "restaurant"
+      "2.4 Delivery": "delivery"
+      "2.5 Café / Lanche": "cafe"
+
+  "🚗 Transporte":
+    emoji: "🚗"
+    subcategories:
+      "3.1 Combustível": "fuel"
+      "3.2 Transporte público": "public_transport"
+      "3.3 Estacionamento": "parking"
+      "3.4 Pedágio/Tag": "toll"
+      "3.5 Manutenção": "maintenance"
+      "3.6 Seguro": "insurance"
+      "3.7 Uber": "ride_sharing"
+
+  "👨‍👩‍👧 Família/Filhos":
+    emoji: "👨‍👩‍👧"
+    subcategories:
+      "4.0 Pensão": "alimony"
+      "4.1 Alimentação": "food"
+      "4.2 Saúde": "health"
+      "4.3 Lazer": "entertainment"
+      "4.4 Roupas": "clothes"
+      "4.5 Atividades extracurriculares": "extracurricular"
+
+  "🏥 Saúde":
+    emoji: "🏥"
+    subcategories:
+      "5.0 Plano de saúde": "health_insurance"
+      "5.1 Consultas": "consultations"
+      "5.2 Terapia": "therapy"
+      "5.3 Medicamentos": "medicines"
+      "5.4 Emergências": "emergencies"
+
+  "🎓 Educação / Desenvolvimento":
+    emoji: "🎓"
+    subcategories:
+      "6.0 Cursos": "courses"
+      "6.1 Livros": "books"
+      "6.2 Certificações": "certifications"
+      "6.3 Idiomas": "languages"
+      "6.4 Eventos": "events"
+
+  "🎭 Lazer & Estilo de Vida":
+    emoji: "🎭"
+    subcategories:
+      "7.1 Viagens": "trips"
+      "7.2 Streaming": "streaming"
+      "7.3 Assinaturas": "subscriptions"
+      "7.4 Hobbies": "hobbies"
+      "7.5 Restaurantes especiais": "special_restaurants"
+
+  "🛍 Consumo Pessoal":
+    emoji: "🛍"
+    subcategories:
+      "8.1 Roupas": "clothes"
+      "8.2 Eletrônicos": "electronics"
+      "8.3 Presentes": "gifts"
+      "8.4 Beleza / Estética": "beauty"
+
+  "💳 Financeiro":
+    emoji: "💳"
+    subcategories:
+      "9.1 Juros": "interest"
+      "9.2 Tarifas bancárias": "bank_fees"
+      "9.3 Multas": "fines"
+      "9.4 IOF": "iof_tax"
+
+  "📈 Investimentos":
+    emoji: "📈"
+    subcategories:
+      "10.1 XP": "xp_broker"
+
+  "🧱 Dívidas":
+    emoji: "🧱"
+    subcategories:
+      "11.1 Consórcio": "consortium"
+      "11.2 Empréstimos": "loans"
+      "11.3 Cartão de crédito": "credit_card"
+      "11.4 Parcelamentos": "installments"
+
+  "💰 Entradas":
+    emoji: "💰"
+    subcategories:
+      "12.1 Salário": "salary"
+      "12.2 Reembolso": "reimbursement"
+      "12.3 Recebimento Aluguel": "rent_income"
+
+# Regras de classificação
 category_rules:
-  # Seguros / Prudential
-  - id: prudential_seg
-    match: { type: contains, value: "PRUDENTIAL SEG" }
-    set:  { categoria: "Seguros", conf: 0.95, reason: "Regra: Prudential (débito automático)" }
+  # ========================================
+  # 1. 🏠 MORADIA
+  # ========================================
 
-  # Telecom
-  - id: vivo
-    match: { type: contains, value: "VIVO" }
-    set:  { categoria: "Contas Fixas", conf: 0.90, reason: "Regra: VIVO" }
+  - id: "moradia_aluguel"
+    match: { type: "contains", value: "ALUGUEL|FINANCIAMENTO|MORTGAGE" }
+    set:
+      categoria: "🏠 Moradia"
+      subcategoria: "1.0 Aluguel / Financiamento"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.98
+      reason: "Identificado: Aluguel ou Financiamento de Moradia"
 
-  # Streaming
-  - id: netflix
-    match: { type: contains, value: "NETFLIX" }
-    set:  { categoria: "Lazer", conf: 0.90, reason: "Regra: Netflix" }
+  - id: "moradia_condominio"
+    match: { type: "contains", value: "CONDOMÍNIO|CONDOMINIAL" }
+    set:
+      categoria: "🏠 Moradia"
+      subcategoria: "1.1 Condomínio"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.97
+      reason: "Identificado: Taxa de Condomínio"
 
-  # Energia
-  - id: eletropaulo
-    match: { type: contains, value: "ELETROPAULO" }
-    set:  { categoria: "Contas Fixas", conf: 0.90, reason: "Regra: Eletropaulo" }
+  - id: "moradia_iptu"
+    match: { type: "contains", value: "IPTU|IMPOSTO PREDIAL" }
+    set:
+      categoria: "🏠 Moradia"
+      subcategoria: "1.2 IPTU"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Nenhum"
+      conf: 0.99
+      reason: "Identificado: IPTU / Imposto Predial"
 
-  # Taxas bancárias
-  - id: iof
-    match: { type: contains, value: "IOF" }
-    set:  { categoria: "Taxas Bancárias", conf: 0.95, reason: "Regra: IOF" }
+  - id: "moradia_energia"
+    match: { type: "contains", value: "ENERGIA|ELETROBRÁS|CESP|ENEL|LIGHT|CEMIG" }
+    set:
+      categoria: "🏠 Moradia"
+      subcategoria: "1.3 Energia"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Parcial"
+      conf: 0.98
+      reason: "Identificado: Conta de Energia Elétrica"
 
-  - id: juros_limite
-    match: { type: contains, value: "JUROS LIMITE" }
-    set:  { categoria: "Taxas Bancárias", conf: 0.95, reason: "Regra: Juros limite" }
+  - id: "moradia_agua"
+    match: { type: "contains", value: "ÁGUA|SANASA|SABESP|SANEAMENTO" }
+    set:
+      categoria: "🏠 Moradia"
+      subcategoria: "1.4 Água"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Parcial"
+      conf: 0.98
+      reason: "Identificado: Conta de Água"
 
-  # Cartão / fatura (padrão do seu extrato)
-  - id: fatura_pers_infinite
-    match: { type: contains, value: "PERS INFINIT" }
-    set:  { categoria: "Cartão de Crédito", conf: 0.90, reason: "Regra: PERS INFINIT (fatura)" }
+  - id: "moradia_gas"
+    match: { type: "contains", value: "GÁS|COMGÁS" }
+    set:
+      categoria: "🏠 Moradia"
+      subcategoria: "1.5 Gás"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Parcial"
+      conf: 0.97
+      reason: "Identificado: Conta de Gás"
 
-  # Depósitos (receitas)
-  - id: deposito_atm
-    match: { type: contains, value: "DEP DINHEIRO ATM" }
-    set:  { categoria: "Receitas", conf: 0.85, reason: "Regra: Depósito ATM" }
+  - id: "moradia_internet"
+    match: { type: "contains", value: "INTERNET|FIBRA|BANDA LARGA|PROVEDOR|NET|OI|CLARO" }
+    set:
+      categoria: "🏠 Moradia"
+      subcategoria: "1.6 Internet"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.96
+      reason: "Identificado: Conta de Internet"
 
-  # Pagamento de títulos/boletos
-  - id: pag_tit
-    match: { type: contains, value: "PAG TIT" }
-    set:  { categoria: "Pagamentos", conf: 0.85, reason: "Regra: Pagamento de título" }
+  - id: "moradia_manutencao"
+    match: { type: "contains", value: "ENCANADOR|ELETRICISTA|PINTOR|CONSERTO|REPARO|HIDRÁULICA" }
+    set:
+      categoria: "🏠 Moradia"
+      subcategoria: "1.7 Manutenção"
+      natureza: "Despesa"
+      recorrencia: "Variável previsível"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Parcial"
+      conf: 0.85
+      reason: "Identificado: Manutenção da Casa"
 
-  # PIX (transferências/pagamentos via PIX)
-  - id: pix
-    match: { type: contains, value: "PIX" }
-    set:  { categoria: "Transferências", conf: 0.80, reason: "Regra: PIX" }
-  # TED (transferência eletrônica disponível)
-  - id: ted
-    match: { type: contains, value: "TED" }
-    set:  { categoria: "Transferências", conf: 0.80, reason: "Regra: TED" }
+  - id: "moradia_pequenas_compras"
+    match: { type: "contains", value: "BAZAR|LOJA DE CONSTRUÇÃO|LEROY|FERRETARIA|HOME DEPOT" }
+    set:
+      categoria: "🏠 Moradia"
+      subcategoria: "1.8 Pequenas Compras"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.80
+      reason: "Identificado: Compras para Casa"
 
-  # Streaming: Spotify
-  - id: spotify
-    match: { type: contains, value: "SPOTIFY" }
-    set:  { categoria: "Lazer", conf: 0.90, reason: "Regra: Spotify" }
+  # ========================================
+  # 2. 🍽 ALIMENTAÇÃO
+  # ========================================
 
-  # Streaming: Globo
-  - id: globo
-    match: { type: contains, value: "GLOBO" }
-    set:  { categoria: "Lazer", conf: 0.90, reason: "Regra: Globo" }
+  - id: "alimentacao_supermercado"
+    match: { type: "contains", value: "SUPERMERCADO|MERCADÃO|CARREFOUR|PÃO DE AÇÚCAR|EXTRA|ZONA SUL" }
+    set:
+      categoria: "🍽 Alimentação"
+      subcategoria: "2.1 Supermercado"
+      natureza: "Despesa"
+      recorrencia: "Variável previsível"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.96
+      reason: "Identificado: Compras em Supermercado"
 
-  # Streaming: Disney
-  - id: disney
-    match: { type: contains, value: "DISNEY" }
-    set:  { categoria: "Lazer", conf: 0.90, reason: "Regra: Disney Plus" }
+  - id: "alimentacao_feira"
+    match: { type: "contains", value: "FEIRA|VERDUREIRO|HORTIFRUTI" }
+    set:
+      categoria: "🍽 Alimentação"
+      subcategoria: "2.2 Feira"
+      natureza: "Despesa"
+      recorrencia: "Variável previsível"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.90
+      reason: "Identificado: Compras em Feira"
 
-  # Boletos diversos
-  - id: boleto_geral
-    match: { type: contains, value: "BOLETO" }
-    set:  { categoria: "Contas Fixas", conf: 0.80, reason: "Regra: Boleto (Conta Fixa)" }
+  - id: "alimentacao_restaurante"
+    match: { type: "contains", value: "RESTAURANTE|PIZZARIA|CHURRASCARIA|COMIDA" }
+    set:
+      categoria: "🍽 Alimentação"
+      subcategoria: "2.3 Restaurante"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.88
+      reason: "Identificado: Refeição em Restaurante"
 
-  # Multa/Licenciamento de veículo
-  - id: veiculo_multa
-    match: { type: contains, value: "MULTA DE" }
-    set:  { categoria: "Impostos", conf: 0.90, reason: "Regra: Multa de veículo" }
+  - id: "alimentacao_delivery"
+    match: { type: "contains", value: "DELIVERY|IFOOD|RAPPI|99FOOD|UBER EATS" }
+    set:
+      categoria: "🍽 Alimentação"
+      subcategoria: "2.4 Delivery"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.94
+      reason: "Identificado: Refeição por Delivery"
 
-  - id: veiculo_licenciamento
-    match: { type: contains, value: "LICENCIAMENTO" }
-    set:  { categoria: "Impostos", conf: 0.90, reason: "Regra: Licenciamento de veículo" }
+  - id: "alimentacao_cafe"
+    match: { type: "contains", value: "CAFÉ|LANCHE|AÇAÍ|PADARIA|BOLACHA" }
+    set:
+      categoria: "🍽 Alimentação"
+      subcategoria: "2.5 Café / Lanche"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.85
+      reason: "Identificado: Café ou Lanche"
 
-  # Consórcio
-  - id: consorcio
-    match: { type: contains, value: "CONSORCIO" }
-    set:  { categoria: "Empréstimos", conf: 0.85, reason: "Regra: Pagamento de consórcio" }
+  # ========================================
+  # 3. 🚗 TRANSPORTE
+  # ========================================
 
-  # Depósito genérico (para capturar "DEP DIN ATM N  ...")
-  - id: deposito_generico
-    match: { type: contains, value: "DEP DIN" }
-    set:  { categoria: "Receitas", conf: 0.85, reason: "Regra: Depósito" }
+  - id: "transporte_combustivel"
+    match: { type: "contains", value: "COMBUSTÍVEL|GASOLINA|ETANOL|DIESEL|POSTO|SHELL|BR" }
+    set:
+      categoria: "🚗 Transporte"
+      subcategoria: "3.1 Combustível"
+      natureza: "Despesa"
+      recorrencia: "Variável previsível"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.97
+      reason: "Identificado: Combustível para Veículo"
+
+  - id: "transporte_publico"
+    match: { type: "contains", value: "METRÔ|ÔNIBUS|VLT|TREM|PASSAGEM|BILHETE" }
+    set:
+      categoria: "🚗 Transporte"
+      subcategoria: "3.2 Transporte público"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.95
+      reason: "Identificado: Transporte Público"
+
+  - id: "transporte_estacionamento"
+    match: { type: "contains", value: "ESTACIONAMENTO|GARAGEM|VAGA" }
+    set:
+      categoria: "🚗 Transporte"
+      subcategoria: "3.3 Estacionamento"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.92
+      reason: "Identificado: Estacionamento"
+
+  - id: "transporte_pedagio"
+    match: { type: "contains", value: "PEDÁGIO|TAG|TOLL" }
+    set:
+      categoria: "🚗 Transporte"
+      subcategoria: "3.4 Pedágio/Tag"
+      natureza: "Despesa"
+      recorrencia: "Variável previsível"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.94
+      reason: "Identificado: Pedágio ou Tag"
+
+  - id: "transporte_manutencao"
+    match: { type: "contains", value: "REVISÃO|OFICINA|PNEU|ÓLEO|FILTRO|ALINHAMENTO" }
+    set:
+      categoria: "🚗 Transporte"
+      subcategoria: "3.5 Manutenção"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Parcial"
+      conf: 0.88
+      reason: "Identificado: Manutenção de Veículo"
+
+  - id: "transporte_seguro"
+    match: { type: "contains", value: "SEGURO|DPVAT" }
+    set:
+      categoria: "🚗 Transporte"
+      subcategoria: "3.6 Seguro"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.93
+      reason: "Identificado: Seguro de Veículo"
+
+  - id: "transporte_uber"
+    match: { type: "contains", value: "UBER|99|CABIFY|TÁXI" }
+    set:
+      categoria: "🚗 Transporte"
+      subcategoria: "3.7 Uber"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.92
+      reason: "Identificado: Uber ou Táxi"
+
+  # ========================================
+  # 4. 👨‍👩‍👧 FAMÍLIA/FILHOS
+  # ========================================
+
+  - id: "familia_pensao"
+    match: { type: "contains", value: "PENSÃO|ALIMENTO" }
+    set:
+      categoria: "👨‍👩‍👧 Família/Filhos"
+      subcategoria: "4.0 Pensão"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Nenhum"
+      conf: 0.96
+      reason: "Identificado: Pensão Alimentícia"
+
+  - id: "familia_alimentacao"
+    match: { type: "contains", value: "ESCOLA|CRECHE" }
+    set:
+      categoria: "👨‍👩‍👧 Família/Filhos"
+      subcategoria: "4.1 Alimentação"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.80
+      reason: "Identificado: Despesa com Filhos"
+
+  # ========================================
+  # 5. 🏥 SAÚDE
+  # ========================================
+
+  - id: "saude_plano"
+    match: { type: "contains", value: "PLANO|UNIMED|BRADESCO SAÚDE|SULAMERICA|PORTO SEGURO|AMIL" }
+    set:
+      categoria: "🏥 Saúde"
+      subcategoria: "5.0 Plano de saúde"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.97
+      reason: "Identificado: Plano de Saúde"
+
+  - id: "saude_consultas"
+    match: { type: "contains", value: "CONSULTA|MÉDICO|CLÍNICA|HOSPITAL" }
+    set:
+      categoria: "🏥 Saúde"
+      subcategoria: "5.1 Consultas"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.85
+      reason: "Identificado: Consulta Médica"
+
+  - id: "saude_terapia"
+    match: { type: "contains", value: "PSICÓLOGO|PSIQUIATRA|TERAPEUTA|FONOAUDIÓLOGO" }
+    set:
+      categoria: "🏥 Saúde"
+      subcategoria: "5.2 Terapia"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.90
+      reason: "Identificado: Terapia ou Acompanhamento Psicológico"
+
+  - id: "saude_medicamentos"
+    match: { type: "contains", value: "FARMÁCIA|MEDICAMENTO|REMÉDIO|DROGA|GENÉRICO" }
+    set:
+      categoria: "🏥 Saúde"
+      subcategoria: "5.3 Medicamentos"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Parcial"
+      conf: 0.93
+      reason: "Identificado: Medicamento ou Farmácia"
+
+  - id: "saude_emergencias"
+    match: { type: "contains", value: "EMERGÊNCIA|PRONTO SOCORRO|UPA" }
+    set:
+      categoria: "🏥 Saúde"
+      subcategoria: "5.4 Emergências"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Essencial"
+      impacto_futuro: "Mantém"
+      grau_controle: "Nenhum"
+      conf: 0.85
+      reason: "Identificado: Emergência Médica"
+
+  # ========================================
+  # 6. 🎓 EDUCAÇÃO / DESENVOLVIMENTO
+  # ========================================
+
+  - id: "educacao_cursos"
+    match: { type: "contains", value: "CURSO|ESCOLA|FACULDADE|UNIVERSIDADE|EAD" }
+    set:
+      categoria: "🎓 Educação / Desenvolvimento"
+      subcategoria: "6.0 Cursos"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Constrói patrimônio"
+      grau_controle: "Total"
+      conf: 0.90
+      reason: "Identificado: Curso ou Educação Formal"
+
+  - id: "educacao_livros"
+    match: { type: "contains", value: "LIVRO|AMAZON|LIVRARIA" }
+    set:
+      categoria: "🎓 Educação / Desenvolvimento"
+      subcategoria: "6.1 Livros"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Constrói patrimônio"
+      grau_controle: "Total"
+      conf: 0.85
+      reason: "Identificado: Livro ou Material de Leitura"
+
+  - id: "educacao_certificacoes"
+    match: { type: "contains", value: "CERTIFICAÇÃO|EXAME|TOEFL|IELTS" }
+    set:
+      categoria: "🎓 Educação / Desenvolvimento"
+      subcategoria: "6.2 Certificações"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Constrói patrimônio"
+      grau_controle: "Total"
+      conf: 0.88
+      reason: "Identificado: Certificação ou Exame"
+
+  - id: "educacao_idiomas"
+    match: { type: "contains", value: "IDIOMA|INGLÊS|ESPANHOL|DUOLINGO|BABBEL" }
+    set:
+      categoria: "🎓 Educação / Desenvolvimento"
+      subcategoria: "6.3 Idiomas"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Constrói patrimônio"
+      grau_controle: "Total"
+      conf: 0.87
+      reason: "Identificado: Aula ou Curso de Idioma"
+
+  - id: "educacao_eventos"
+    match: { type: "contains", value: "SEMINÁRIO|CONFERÊNCIA|WORKSHOP|WEBINAR" }
+    set:
+      categoria: "🎓 Educação / Desenvolvimento"
+      subcategoria: "6.4 Eventos"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Constrói patrimônio"
+      grau_controle: "Total"
+      conf: 0.80
+      reason: "Identificado: Evento Educacional"
+
+  # ========================================
+  # 7. 🎭 LAZER & ESTILO DE VIDA
+  # ========================================
+
+  - id: "lazer_viagens"
+    match: { type: "contains", value: "VIAGEM|HOTEL|AIRBNB|PASSAGEM AÉREA|AGÊNCIA|VOO" }
+    set:
+      categoria: "🎭 Lazer & Estilo de Vida"
+      subcategoria: "7.1 Viagens"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.88
+      reason: "Identificado: Viagem ou Hospedagem"
+
+  - id: "lazer_streaming"
+    match: { type: "contains", value: "NETFLIX|DISNEY|PRIME|HBO|SPOTIFY|APPLE MUSIC" }
+    set:
+      categoria: "🎭 Lazer & Estilo de Vida"
+      subcategoria: "7.2 Streaming"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.96
+      reason: "Identificado: Serviço de Streaming"
+
+  - id: "lazer_assinaturas"
+    match: { type: "contains", value: "ASSINATURA|REVISTA|JORNAL" }
+    set:
+      categoria: "🎭 Lazer & Estilo de Vida"
+      subcategoria: "7.3 Assinaturas"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.85
+      reason: "Identificado: Assinatura"
+
+  - id: "lazer_hobbies"
+    match: { type: "contains", value: "HOBBY|JOGO|CONSOLE|GAME|INSTRUMENTOS|ESPORTES" }
+    set:
+      categoria: "🎭 Lazer & Estilo de Vida"
+      subcategoria: "7.4 Hobbies"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.80
+      reason: "Identificado: Gasto com Hobby"
+
+  - id: "lazer_restaurantes_especiais"
+    match: { type: "contains", value: "RESTAURANTE CHIQUE|FINE DINING|MICHELIN" }
+    set:
+      categoria: "🎭 Lazer & Estilo de Vida"
+      subcategoria: "7.5 Restaurantes especiais"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Luxo"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.82
+      reason: "Identificado: Restaurante Especial"
+
+  # ========================================
+  # 8. 🛍 CONSUMO PESSOAL
+  # ========================================
+
+  - id: "consumo_roupas"
+    match: { type: "contains", value: "LOJA|VESTIÁRIO|ZARA|H&M|RENNER|RIACHUELO" }
+    set:
+      categoria: "🛍 Consumo Pessoal"
+      subcategoria: "8.1 Roupas"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.85
+      reason: "Identificado: Compra de Roupas"
+
+  - id: "consumo_eletronicos"
+    match: { type: "contains", value: "ELETRÔNICOS|APPLE|SAMSUNG|LG|PONTO FRIO|EXTRA" }
+    set:
+      categoria: "🛍 Consumo Pessoal"
+      subcategoria: "8.2 Eletrônicos"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.88
+      reason: "Identificado: Compra de Eletrônicos"
+
+  - id: "consumo_presentes"
+    match: { type: "contains", value: "PRESENTE|GIFT" }
+    set:
+      categoria: "🛍 Consumo Pessoal"
+      subcategoria: "8.3 Presentes"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.80
+      reason: "Identificado: Compra de Presente"
+
+  - id: "consumo_beleza"
+    match: { type: "contains", value: "SALÃO|CABELO|MANICURE|PEDICURE|SKINCARE|COSMÉTICOS" }
+    set:
+      categoria: "🛍 Consumo Pessoal"
+      subcategoria: "8.4 Beleza / Estética"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.88
+      reason: "Identificado: Serviço ou Produto de Beleza"
+
+  # ========================================
+  # 9. 💳 FINANCEIRO
+  # ========================================
+
+  - id: "financeiro_juros"
+    match: { type: "contains", value: "JUROS|TAXA DE JUROS" }
+    set:
+      categoria: "💳 Financeiro"
+      subcategoria: "9.1 Juros"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Essencial"
+      impacto_futuro: "Corrói"
+      grau_controle: "Nenhum"
+      conf: 0.92
+      reason: "Identificado: Juros"
+
+  - id: "financeiro_tarifas"
+    match: { type: "contains", value: "TARIFA|TAXA BANCÁRIA|MANUTENÇÃO" }
+    set:
+      categoria: "💳 Financeiro"
+      subcategoria: "9.2 Tarifas bancárias"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Corrói"
+      grau_controle: "Total"
+      conf: 0.90
+      reason: "Identificado: Tarifa Bancária"
+
+  - id: "financeiro_multas"
+    match: { type: "contains", value: "MULTA|JUROS MORATÓRIO" }
+    set:
+      categoria: "💳 Financeiro"
+      subcategoria: "9.3 Multas"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Corrói"
+      grau_controle: "Total"
+      conf: 0.88
+      reason: "Identificado: Multa ou Juros Moratórios"
+
+  - id: "financeiro_iof"
+    match: { type: "contains", value: "IOF|IMPOSTO" }
+    set:
+      categoria: "💳 Financeiro"
+      subcategoria: "9.4 IOF"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Corrói"
+      grau_controle: "Nenhum"
+      conf: 0.85
+      reason: "Identificado: IOF"
+
+  # ========================================
+  # 10. 📈 INVESTIMENTOS
+  # ========================================
+
+  - id: "investimentos_seguro_vida"
+    match: { type: "contains", value: "PRUDENTIAL SEG" }
+    set:
+      categoria: "📈 Investimentos"
+      subcategoria: "Seguro de Vida"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Constrói patrimônio"
+      grau_controle: "Total"
+      conf: 0.95
+      reason: "Identificado: Seguro de Vida Prudential"
+
+  - id: "investimentos_xp"
+    match: { type: "contains", value: "XP|BOLSA|AÇÕES|RENDA VARIÁVEL" }
+    set:
+      categoria: "📈 Investimentos"
+      subcategoria: "10.1 XP"
+      natureza: "Investimento"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Constrói patrimônio"
+      grau_controle: "Total"
+      conf: 0.85
+      reason: "Identificado: Investimento (Bolsa/Ações)"
+
+  # ========================================
+  # 11. 🧱 DÍVIDAS
+  # ========================================
+
+  - id: "dividas_consorcio"
+    match: { type: "contains", value: "CONSÓRCIO" }
+    set:
+      categoria: "🧱 Dívidas"
+      subcategoria: "11.1 Consórcio"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Constrói patrimônio"
+      grau_controle: "Total"
+      conf: 0.93
+      reason: "Identificado: Parcela de Consórcio"
+
+  - id: "dividas_emprestimos"
+    match: { type: "contains", value: "EMPRÉSTIMO|CRÉDITO PESSOAL" }
+    set:
+      categoria: "🧱 Dívidas"
+      subcategoria: "11.2 Empréstimos"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Corrói"
+      grau_controle: "Total"
+      conf: 0.90
+      reason: "Identificado: Parcela de Empréstimo"
+
+  - id: "dividas_cartao_credito"
+    match: { type: "contains", value: "CARTÃO|CRÉDITO|ITAUCARD|NUBANK|BRADESCO" }
+    set:
+      categoria: "🧱 Dívidas"
+      subcategoria: "11.3 Cartão de crédito"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Corrói"
+      grau_controle: "Total"
+      conf: 0.85
+      reason: "Identificado: Pagamento de Cartão de Crédito"
+
+  - id: "dividas_parcelamentos"
+    match: { type: "contains", value: "PARCELADO|PARCELA" }
+    set:
+      categoria: "🧱 Dívidas"
+      subcategoria: "11.4 Parcelamentos"
+      natureza: "Despesa"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Corrói"
+      grau_controle: "Total"
+      conf: 0.80
+      reason: "Identificado: Parcelamento"
+
+  # ========================================
+  # CATCH-ALL RULES (Padrões Genéricos)
+  # ========================================
+
+  - id: "generic_pix_transfer"
+    match: { type: "contains", value: "PIX_TRANSF" }
+    set:
+      categoria: "💳 Financeiro"
+      subcategoria: "9.1 Juros"
+      natureza: "Transferência"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.65
+      reason: "Identificado: PIX Transferência (padrão genérico)"
+
+  - id: "generic_pix_qrs"
+    match: { type: "contains", value: "PIX_QRS" }
+    set:
+      categoria: "🛍 Consumo Pessoal"
+      subcategoria: "8.1 Roupas"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.60
+      reason: "Identificado: PIX QR Code (compra genérica)"
+
+  - id: "generic_pag_tit"
+    match: { type: "contains", value: "PAG TIT" }
+    set:
+      categoria: "💳 Financeiro"
+      subcategoria: "9.2 Tarifas bancárias"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Parcial"
+      conf: 0.55
+      reason: "Identificado: Pagamento de Título (padrão genérico)"
+
+  - id: "generic_deb_autor"
+    match: { type: "contains", value: "DEB AUTOR" }
+    set:
+      categoria: "💳 Financeiro"
+      subcategoria: "9.2 Tarifas bancárias"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.58
+      reason: "Identificado: Débito em Conta Autorizado"
+
+  - id: "generic_dep_din"
+    match: { type: "contains", value: "DEP DIN" }
+    set:
+      categoria: "📈 Investimentos"
+      subcategoria: "10.1 XP"
+      natureza: "Depósito"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Constrói patrimônio"
+      grau_controle: "Total"
+      conf: 0.62
+      reason: "Identificado: Depósito em Dinheiro"
+
+  - id: "generic_compra_debito"
+    match: { type: "contains", value: "COMPRA DABITO|COMPRA DEBITO" }
+    set:
+      categoria: "🛍 Consumo Pessoal"
+      subcategoria: "8.2 Eletrônicos"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.60
+      reason: "Identificado: Compra no Débito"
+
+  - id: "generic_on_ifd"
+    match: { type: "contains", value: "ON IFD" }
+    set:
+      categoria: "🛍 Consumo Pessoal"
+      subcategoria: "8.4 Beleza / Estética"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.55
+      reason: "Identificado: Pagamento Online (padrão genérico)"
+
+  - id: "generic_pay"
+    match: { type: "contains", value: "^PAY" }
+    set:
+      categoria: "🛍 Consumo Pessoal"
+      subcategoria: "8.3 Presentes"
+      natureza: "Despesa"
+      recorrencia: "Variável"
+      essencialidade: "Dispensável"
+      impacto_futuro: "Mantém"
+      grau_controle: "Total"
+      conf: 0.50
+      reason: "Identificado: Pagamento (PAY - padrão genérico)"
+
+  # ========================================
+  # 12. 💰 ENTRADAS (RECEITAS)
+  # ========================================
+
+  - id: "entradas_salario"
+    match: { type: "contains", value: "SALARIO|SALÁRIO|PAGAMENTO SALARIO|VENCIMENTO|PROVENTOS" }
+    set:
+      categoria: "💰 Entradas"
+      subcategoria: "12.1 Salário"
+      natureza: "Receita"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Essencial"
+      impacto_futuro: "Constrói"
+      grau_controle: "Nenhum"
+      conf: 0.99
+      reason: "Identificado: Recebimento de Salário"
+
+  - id: "entradas_reembolso"
+    match: { type: "contains", value: "REEMBOLSO|RESSARCIMENTO|ESTORNO|DEVOLUÇÃO" }
+    set:
+      categoria: "💰 Entradas"
+      subcategoria: "12.2 Reembolso"
+      natureza: "Receita"
+      recorrencia: "Ocasional"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Parcial"
+      conf: 0.95
+      reason: "Identificado: Reembolso ou Estorno"
+
+  - id: "entradas_aluguel"
+    match: { type: "contains", value: "RECEB ALUGUEL|REC ALUGUEL|RECEITA ALUGUEL|LOCAÇÃO RECEBIDA" }
+    set:
+      categoria: "💰 Entradas"
+      subcategoria: "12.3 Recebimento Aluguel"
+      natureza: "Receita"
+      recorrencia: "Fixa mensal"
+      essencialidade: "Importante"
+      impacto_futuro: "Constrói"
+      grau_controle: "Parcial"
+      conf: 0.97
+      reason: "Identificado: Recebimento de Aluguel"
+
+  - id: "entradas_credito_generica"
+    match: { type: "regex", value: "^(TED RECEB|DOC RECEB|PIX RECEB|TRANSFERENCIA RECEB)" }
+    set:
+      categoria: "💰 Entradas"
+      subcategoria: "12.2 Reembolso"
+      natureza: "Receita"
+      recorrencia: "Variável"
+      essencialidade: "Importante"
+      impacto_futuro: "Mantém"
+      grau_controle: "Nenhum"
+      conf: 0.70
+      reason: "Identificado: Recebimento via transferência (classificar manualmente)"
+
+subcategory_rules:
+  # Subcategorias são derivadas da categoria, usando as definições acima
+  # Este arquivo deve ser gerado automaticamente baseado na categoria principal
+  parent_categoria: "🏠 Moradia"
+  rules:
+    - match: { type: "contains", value: "ALUGUEL|FINANCIAMENTO" }
+      set: "1.0 Aluguel / Financiamento"
+    - match: { type: "contains", value: "CONDOMÍNIO" }
+      set: "1.1 Condomínio"

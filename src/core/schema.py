@@ -26,6 +26,11 @@ class TransactionRow:
     destino: Optional[str] = None
     meta_conf: Optional[float] = None
     flags: Optional[str] = None
+    
+    # Novas dimensões da taxonomia
+    essencialidade: Optional[str] = None
+    impacto_futuro: Optional[str] = None
+    grau_controle: Optional[str] = None
 
     @staticmethod
     def required_fields_for_stage(stage: int) -> list[str]:

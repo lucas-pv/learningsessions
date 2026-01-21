@@ -103,6 +103,7 @@ class Transaction(Base):
     """Normalized financial transaction."""
     __tablename__ = "transactions"
 
+
     id = Column(Integer, primary_key=True)
     account_id = Column(Integer, ForeignKey("accounts.id"), nullable=False)
     source_file_id = Column(Integer, ForeignKey("source_files.id"), nullable=False)
@@ -115,6 +116,19 @@ class Transaction(Base):
     checknum = Column(String(20), nullable=True)
     dedupe_key = Column(String(64), nullable=False, unique=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    # Novas dimensões para taxonomia
+    categoria = Column(String(100), nullable=True)
+    subcategoria = Column(String(100), nullable=True)
+    natureza = Column(String(50), nullable=True)  # Receita, Despesa, Investimento, Transferência, Amortização
+    recorrencia = Column(String(50), nullable=True)  # Fixa mensal, Variável previsível, Esporádica, Excepcional
+    essencialidade = Column(String(50), nullable=True)  # Essencial, Importante, Dispensável, Luxo
+    impacto_futuro = Column(String(50), nullable=True)  # Constrói patrimônio, Mantém, Neutro, Corrói
+    grau_controle = Column(String(50), nullable=True)  # Total, Parcial, Nenhum
+    
+    # Campo para marcar classificação confirmada pelo usuário
+    classification_confirmed = Column(Integer, default=0, nullable=False)  # 0=não confirmado, 1=confirmado
+    classification_confirmed_at = Column(DateTime, nullable=True)  # Timestamp da confirmação
 
     # Indexes for common queries
     __table_args__ = (

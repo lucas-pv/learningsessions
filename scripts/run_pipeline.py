@@ -1,6 +1,7 @@
 import sys
 import logging
 import argparse
+import subprocess
 from pathlib import Path
 
 from src.core.config import PipelineConfig
@@ -54,11 +55,24 @@ def main():
         help="Strategy for handling already-imported files: skip (default), reimport, or fail"
     )
     
-    # Classification options (future)
+    # Classification options
     parser.add_argument(
-        "--classify",
-        action="store_true",
-        help="Run transaction classification after import (currently disabled)"
+        '--classify',
+        action='store_true',
+        default=True,
+        help="Run classification after import (default: True, use --no-classify to disable)"
+    )
+    parser.add_argument(
+        '--no-classify',
+        dest='classify',
+        action='store_false',
+        help="Skip classification step"
+    )
+    parser.add_argument(
+        '--classifier',
+        choices=['llama', 'ml'],
+        default='llama',
+        help="Classifier to use: 'llama' (GenAI local, default) or 'ml' (trained models)"
     )
     
     args = parser.parse_args()
@@ -97,6 +111,55 @@ def main():
                 print(f"  - {error}")
         
         print("=" * 60)
+        
+        # Step 2: Classify transactions (if enabled and transactions were imported)
+        if args.classify and summary.transactions_inserted > 0:
+            print("\n" + "=" * 60)
+            
+            if args.classifier == 'llama':
+                print("🦙 RUNNING LLAMA CLASSIFICATION (GenAI)")
+                print("=" * 60)
+                
+                try:
+                    classify_script = Path(__file__).parent / "classify_with_llama.py"
+                    result = subprocess.run(
+                        [sys.executable, str(classify_script)],
+                        capture_output=True,
+                        text=True,
+                        check=True
+                    )
+                    print(result.stdout)
+                    print("✅ Llama classification completed successfully")
+                    print("=" * 60)
+                except subprocess.CalledProcessError as e:
+                    print(f"⚠️ Llama classification failed: {e}")
+                    print(f"Stderr: {e.stderr}")
+                    print("=" * 60)
+                    # Don't fail the whole pipeline if classification fails
+                    
+            else:  # args.classifier == 'ml'
+                print("🤖 RUNNING ML CLASSIFICATION")
+                print("=" * 60)
+                
+                try:
+                    classify_script = Path(__file__).parent / "classify_with_ml.py"
+                    result = subprocess.run(
+                        [sys.executable, str(classify_script)],
+                        capture_output=True,
+                        text=True,
+                        check=True
+                    )
+                    print(result.stdout)
+                    print("✅ ML classification completed successfully")
+                    print("=" * 60)
+                except subprocess.CalledProcessError as e:
+                    print(f"⚠️ ML classification failed: {e}")
+                    print(f"Stderr: {e.stderr}")
+                    print("=" * 60)
+                    # Don't fail the whole pipeline if classification fails
+                    
+        elif args.classify and summary.transactions_inserted == 0:
+            print("\nℹ️ No new transactions to classify")
         
         sys.exit(summary.exit_code())
     
