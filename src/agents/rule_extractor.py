@@ -102,7 +102,8 @@ class RuleExtractor:
             
             patterns[key].append({
                 'descricao_norm': tx.get('descricao_norm', ''),
-                'descricao_original': tx.get('descricao_original', '')
+                'descricao_original': tx.get('descricao_original', ''),
+                'feedback': tx.get('feedback', '')  # Incluir feedback para análise
             })
         
         # Filtrar padrões frequentes
@@ -184,6 +185,10 @@ class RuleExtractor:
             categoria_slug = pattern['classification']['categoria'].replace('📈 ', '').replace('🏠 ', '').replace(' ', '_').lower()
             rule_id = f"{categoria_slug}_{keyword.lower()}"
             
+            # Coletar feedbacks relevantes
+            feedbacks = [tx.get('feedback', '') for tx in pattern['transactions'] if tx.get('feedback')]
+            feedback_summary = '; '.join(feedbacks) if feedbacks else ''
+            
             # Criar sugestão
             suggestion = {
                 'id': rule_id,
@@ -203,7 +208,8 @@ class RuleExtractor:
                 },
                 'evidence': {
                     'count': pattern['count'],
-                    'examples': descriptions[:3]  # 3 primeiros exemplos
+                    'examples': descriptions[:3],  # 3 primeiros exemplos
+                    'feedback': feedback_summary if feedback_summary else 'Nenhum feedback fornecido'
                 }
             }
             

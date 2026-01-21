@@ -61,7 +61,20 @@ def _match(text: str, match_spec: Dict[str, Any]) -> bool:
 
 
 def decide_category(text: str, rules: Dict[str, Any]) -> Optional[RuleDecision]:
-    for r in (rules.get("category_rules") or []):
+    """Decide category using priority-ordered rules.
+    
+    Rules with higher priority (larger number) are checked first.
+    Default priority is 100 if not specified.
+    """
+    # Sort rules by priority (descending) - higher priority first
+    category_rules = rules.get("category_rules") or []
+    sorted_rules = sorted(
+        category_rules,
+        key=lambda r: r.get("priority", 100),
+        reverse=True  # Higher priority first
+    )
+    
+    for r in sorted_rules:
         if _match(text, r.get("match", {})):
             s = r.get("set", {})
             return RuleDecision(

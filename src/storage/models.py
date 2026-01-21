@@ -129,6 +129,7 @@ class Transaction(Base):
     # Campo para marcar classificação confirmada pelo usuário
     classification_confirmed = Column(Integer, default=0, nullable=False)  # 0=não confirmado, 1=confirmado
     classification_confirmed_at = Column(DateTime, nullable=True)  # Timestamp da confirmação
+    feedback = Column(String(1000), nullable=True)  # Comentários/feedback do usuário sobre a classificação
 
     # Indexes for common queries
     __table_args__ = (

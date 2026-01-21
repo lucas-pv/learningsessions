@@ -396,10 +396,30 @@ streamlit run apps/app_ml_review.py
 - ✅ Filtrar: Pendentes / Confirmadas
 - ✅ Confirmar classificação correta (👍)
 - ✅ Corrigir classificação errada (✏️)
+- ✅ **Adicionar feedback/observações** 💬 (novo!)
 - ✅ Auto-classificar após confirmação (toggle)
 - ✅ Auto-extrair regras (toggle + manual)
 - ✅ Treinar ML models (botão "🚀 Re-treinar ML")
 - ✅ Classificar em massa (Llama ou ML)
+
+### Campo de Feedback 💬 (Novo v5.1)
+
+**Para que serve:**
+- Adicionar comentários/observações sobre classificações
+- Ajudar na revisão e extração de regras
+- Registrar casos difíceis ou ambíguos
+- Persistido no banco de dados
+
+**Exemplos de uso:**
+- "Categoria correta mas subcategoria errada"
+- "Difícil de classificar - pode ser 2 categorias"
+- "Parece transferência mas é investimento"
+- "Verificar se é recorrente ou pontual"
+
+**Integração:**
+- Feedback é incluído nas sugestões de regras
+- Usado pelo rule_extractor para melhorar padrões
+- Disponível em relatórios e análises
 
 **Sidebar Sections:**
 ```
@@ -563,6 +583,7 @@ metadata:
 
 category_rules:
   - id: "rule_001"
+    priority: 150               # NOVO: maior = mais importante (default: 100)
     match:
       type: "contains"        # ou: starts_with, regex
       value: "PRUDENTIAL SEG"  # keyword (case-insensitive)
@@ -576,6 +597,60 @@ category_rules:
       grau_controle: "Total"
       conf: 0.95
       reason: "Identificado: Seguro de Vida Prudential"
+```
+
+### Sistema de Prioridade ⭐
+
+**Regras são aplicadas por PRIORIDADE** (maior = mais importante):
+
+- `priority: 200` = Regras muito específicas (ex: "PRUDENTIAL SEG VIDA")
+- `priority: 150` = Regras específicas (ex: regex patterns)
+- `priority: 100` = Prioridade padrão (não especificada)
+- `priority: 50` = Regras genéricas (ex: "PIX")
+
+**Exemplo de Conflito Resolvido:**
+```yaml
+- id: "pix_investimento"
+  priority: 150        # ← Esta prevalece
+  match:
+    type: "contains"
+    value: "PIX CORRETORA"
+  set:
+    categoria: "📈 Investimentos"
+
+- id: "pix_geral"
+  priority: 100        # ← Não será aplicada se a acima der match
+  match:
+    type: "contains"
+    value: "PIX"
+  set:
+    categoria: "💳 Financeiro"
+```
+
+### Vigilante de Regras 👁️
+
+**Validação automática** detecta:
+- ✅ Regras duplicadas
+- ✅ Regras conflitantes (padrões sobrepostos)
+- ✅ Prioridades inválidas
+
+**Uso:**
+```bash
+# Validar regras
+python scripts/validate_rules.py
+
+# Modo watch (monitora arquivo)
+python scripts/validate_rules.py --watch
+
+# Sugerir prioridades automáticas
+python scripts/validate_rules.py --auto-fix
+```
+
+**Pre-commit Hook** (opcional):
+```bash
+# .git/hooks/pre-commit
+#!/bin/bash
+python scripts/validate_rules.py || exit 1
 ```
 
 ### Tipos de Match

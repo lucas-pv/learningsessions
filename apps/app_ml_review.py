@@ -288,6 +288,10 @@ def persist_correction_to_db(unique_id, corrected_data, correction_type):
             if 'grau_controle' in corrected_data:
                 transaction.grau_controle = corrected_data['grau_controle']
             
+            # Atualizar feedback se fornecido
+            if 'feedback' in corrected_data:
+                transaction.feedback = corrected_data['feedback']
+            
             # Marcar como confirmado (tanto reforço positivo quanto correção manual = revisado)
             if correction_type in ['positive_feedback', 'manual_edit']:
                 transaction.classification_confirmed = 1
@@ -884,7 +888,8 @@ if len(df) > 0:
                             'recorrencia': row.get('recorrencia', ''),
                             'essencialidade': row.get('essencialidade', ''),
                             'impacto_futuro': row.get('impacto_futuro', ''),
-                            'grau_controle': row.get('grau_controle', '')
+                            'grau_controle': row.get('grau_controle', ''),
+                            'feedback': row.get('feedback', '')
                         }
                         
                         save_correction(
@@ -1049,6 +1054,18 @@ if len(df) > 0:
                 key=f"controle_{row['unique_id']}"
             )
             
+            # Campo de Feedback
+            st.markdown("---")
+            current_feedback = row.get('feedback', '')
+            new_feedback = st.text_area(
+                "💬 Feedback/Observações:",
+                value=current_feedback,
+                placeholder="Adicione comentários sobre esta classificação (ex: 'categoria correta mas subcategoria errada', 'difícil de classificar', etc.)",
+                height=80,
+                key=f"feedback_{row['unique_id']}"
+            )
+            feedback_changed = new_feedback != current_feedback
+            
             # Detectar mudanças
             cat_changed = new_category != row.get('categoria', '')
             subcat_changed = new_subcategory and new_subcategory != row.get('subcategoria', '')
@@ -1060,7 +1077,7 @@ if len(df) > 0:
             
             any_changed = (cat_changed or subcat_changed or natureza_changed or 
                           recorrencia_changed or essencialidade_changed or impacto_changed or
-                          controle_changed)
+                          controle_changed or feedback_changed)
             
             if any_changed:
                 if st.button("💾 Salvar Alteração Manual", key=f"save_manual_{row['unique_id']}", type="primary"):
@@ -1072,8 +1089,7 @@ if len(df) > 0:
                         'essencialidade': row.get('essencialidade', ''),
                         'impacto_futuro': row.get('impacto_futuro', ''),
                         'grau_controle': row.get('grau_controle', ''),
-                        'tipo_despesa': row.get('tipo_despesa', ''),
-                        'destino': row.get('destino', '')
+                        'feedback': row.get('feedback', '')
                     }
                     corrected = {
                         'categoria': new_category,
@@ -1083,8 +1099,7 @@ if len(df) > 0:
                         'essencialidade': new_essencialidade,
                         'impacto_futuro': new_impacto,
                         'grau_controle': new_controle,
-                        'tipo_despesa': new_tipo,
-                        'destino': new_destino
+                        'feedback': new_feedback
                     }
                     
                     save_correction(
