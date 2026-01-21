@@ -1,0 +1,65 @@
+metadata:
+  version: "1.0"
+  effective_date: "2026-01-20"
+  description: "Subcategory classification rules for financial transactions"
+
+subcategory_rules:
+  # Seguros
+  - id: seg_prudential
+    parent_categoria: "Seguros"
+    match: { type: contains, value: "PRUDENTIAL" }
+    set:  { subcategoria: "Prudential", conf: 0.95, reason: "Subcategoria: Prudential" }
+
+  # Contas Fixas - Telecom
+  - id: telecom_vivo
+    parent_categoria: "Contas Fixas"
+    match: { type: contains, value: "VIVO" }
+    set:  { subcategoria: "Telefone - Vivo", conf: 0.90, reason: "Subcategoria: Vivo" }
+
+  # Contas Fixas - Energia
+  - id: energia_eletropaulo
+    parent_categoria: "Contas Fixas"
+    match: { type: contains, value: "ELETROPAULO" }
+    set:  { subcategoria: "Energia - Eletropaulo", conf: 0.90, reason: "Subcategoria: Eletropaulo" }
+
+  # Lazer - Streaming
+  - id: lazer_netflix
+    parent_categoria: "Lazer"
+    match: { type: contains, value: "NETFLIX" }
+    set:  { subcategoria: "Streaming - Netflix", conf: 0.90, reason: "Subcategoria: Netflix" }
+
+  # Taxas Bancárias - IOF
+  - id: taxa_iof
+    parent_categoria: "Taxas Bancárias"
+    match: { type: regex, value: "^IOF$" }
+    set:  { subcategoria: "IOF", conf: 0.95, reason: "Subcategoria: IOF" }
+
+  # Taxas Bancárias - Juros
+  - id: taxa_juros
+    parent_categoria: "Taxas Bancárias"
+    match: { type: contains, value: "JUROS" }
+    set:  { subcategoria: "Juros", conf: 0.85, reason: "Subcategoria: Juros" }
+
+  # Cartão de Crédito - Pers Infinit
+  - id: cartao_pers
+    parent_categoria: "Cartão de Crédito"
+    match: { type: contains, value: "PERS" }
+    set:  { subcategoria: "Pers Infinit", conf: 0.90, reason: "Subcategoria: Pers Infinit" }
+
+  # Receitas - Depósito
+  - id: receita_deposito
+    parent_categoria: "Receitas"
+    match: { type: contains, value: "DEP" }
+    set:  { subcategoria: "Depósito", conf: 0.85, reason: "Subcategoria: Depósito" }
+
+  # Pagamentos - Títulos
+  - id: pag_titulo
+    parent_categoria: "Pagamentos"
+    match: { type: regex, value: "^PAG" }
+    set:  { subcategoria: "Pagamento de Título", conf: 0.80, reason: "Subcategoria: Título" }
+
+  # Transferências - PIX
+  - id: transf_pix
+    parent_categoria: "Transferências"
+    match: { type: contains, value: "PIX" }
+    set:  { subcategoria: "PIX", conf: 0.85, reason: "Subcategoria: PIX" }

@@ -1,0 +1,210 @@
+---
+metadata:
+  version: 1.0
+  effective_date: 2026-01-20
+  dimension: beneficiario
+  description: Beneficiary classification rules for transaction analysis
+
+beneficiary_definitions:
+  B1:
+    name: "Você (Pessoal)"
+    description: "Transação onde você é o beneficiário direto"
+    characteristics:
+      - Todas as entradas positivas (você recebendo)
+      - Contas pessoais e assinaturas suas
+      - Despesas de casa/vivenda
+      - Sua terapia, seguros pessoais
+      - Seu cartão de crédito
+    examples:
+      - "DEP DINHEIRO ATM (depósito)"
+      - "PIX TRANSF LUCAS P (recebimento)"
+      - "SPOTIFY, GLOBO, DISNEY (assinaturas suas)"
+      - "VIVO FIXO (conta sua)"
+      - "PERS INFINIT (seu cartão)"
+
+  B2:
+    name: "Crianças (Dependentes)"
+    description: "Transação onde dependentes menores são beneficiários"
+    characteristics:
+      - Escola de filhas/filhos
+      - Saúde/médicos de menores
+      - Mesadas
+      - Roupas/material escolar
+    examples:
+      - "Mensalidade escola privada"
+      - "Consulta pediatra"
+    current_status: "Não detectada neste período (B2 = 0%)"
+
+  B3:
+    name: "Família (Parentes)"
+    description: "Transação com beneficiários familiares adultos"
+    characteristics:
+      - Pensão alimentícia (mãe das filhas)
+      - Transferências para pais/irmãos
+      - Despesas compartilhadas na casa
+      - Ajuda financeira a parentes
+    examples:
+      - "PIX TRANSF THAIS A (pensão filhas)"
+      - "PIX TRANSF RENATO (presumido parente)"
+
+  B4:
+    name: "Terceiros (Externos)"
+    description: "Transação com beneficiários externos (não família)"
+    characteristics:
+      - Serviços (limpeza, manutenção, reparo)
+      - Compras em comércios
+      - Pagamento a fornecedores/profissionais
+      - Doações/contribuições
+    examples:
+      - "PIX TRANSF ANA CRI (limpeza apartamento)"
+      - "PIX QRS GRAN COFFEE (café/restaurante)"
+      - "PIX QRS MODA MUNDIA (loja de roupa)"
+
+# Core rules for classification
+core_rules:
+  amount_positive:
+    rule: "amount > 0"
+    beneficiario: B1
+    descricao: "Você (entrada)"
+    confianca: 0.95
+    razao: "Valor positivo - você é sempre beneficiário de receitas"
+
+# Explicit mappings (confirmed by user)
+explicit_mappings:
+  lucas_p:
+    patterns: ['LUCAS P']
+    beneficiario: B1
+    descricao: "Você"
+    confianca: 0.95
+    razao: "Seu nome - transferência para você"
+
+  thais_a:
+    patterns: ['THAIS A', 'ThaAs A']
+    beneficiario: B3
+    descricao: "Família (Thais - pensão)"
+    confianca: 0.95
+    razao: "Mãe das filhas - transferências de pensão"
+
+  ana_cristina:
+    patterns: ['ANA CRI']
+    beneficiario: B4
+    descricao: "Terceiro (Ana Cristina - limpeza)"
+    confianca: 0.95
+    razao: "Serviço de limpeza - quinzenal"
+
+  instituto_terapia:
+    patterns: ['INSTITUTO D']
+    beneficiario: B1
+    descricao: "Você (terapia própria)"
+    confianca: 0.95
+    razao: "Suas sessões de terapia/psicologia"
+
+  serviços_automotivos:
+    patterns: ['CONECTCAR', 'JUCAR A']
+    beneficiario: B4
+    descricao: "Terceiro (serviço automotivo)"
+    confianca: 0.90
+    razao: "Manutenção/reparo do seu veículo"
+
+# Heuristic patterns for unclassified
+heuristic_patterns:
+  comercios:
+    patterns: ['GRAN COFFEE', 'MODA MUNDIA', 'OUTLET', 'ODP', 'CAFE', 'RESTAURANT', 'LOJA', 'SHOP']
+    beneficiario: B4
+    descricao: "Terceiro (comércio)"
+    confianca: 0.85
+    razao: "Compra em comércio/loja"
+
+  nomes_comuns:
+    patterns: ['RENATO', 'RONALDO', 'CRISTIN', 'GUILHER', 'NatAlia', 'CLAUDIA', 'CENTRO']
+    beneficiario: B3
+    descricao: "Família (presumido)"
+    confianca: 0.65
+    razao: "Nomes próprios - presumido familiar"
+
+# Category-based mapping
+category_mapping:
+  Receitas:
+    beneficiario: B1
+    descricao: "Você"
+    base_conf: 0.90
+
+  Contas Fixas:
+    beneficiario: B1
+    descricao: "Você"
+    base_conf: 0.90
+
+  Lazer:
+    beneficiario: B1
+    descricao: "Você"
+    base_conf: 0.85
+
+  Seguros:
+    beneficiario: B1
+    descricao: "Você"
+    base_conf: 0.85
+
+  Taxas Bancárias:
+    beneficiario: B1
+    descricao: "Você"
+    base_conf: 0.90
+
+  Impostos:
+    beneficiario: B1
+    descricao: "Você"
+    base_conf: 0.90
+
+  Cartão de Crédito:
+    beneficiario: B1
+    descricao: "Você"
+    base_conf: 0.85
+
+  Pagamentos:
+    beneficiario: B1
+    descricao: "Você"
+    base_conf: 0.80
+    note: "Assume pagamentos pessoais seus (títulos, empréstimos)"
+
+  Transferências:
+    beneficiario: "Variable"
+    descricao: "Depende do padrão de PIX"
+    base_conf: 0.70
+    note: "PIX positivo = B1, PIX para Thais = B3, outros verificar"
+
+# Current distribution (this run)
+current_distribution:
+  B1:
+    count: 64
+    percentage: 77.1
+    total_value: 17559.46
+    avg_confidence: 0.85
+    meaning: "Maioria das transações são suas (pessoais)"
+
+  B2:
+    count: 0
+    percentage: 0.0
+    total_value: 0
+    avg_confidence: 0
+    meaning: "Nenhuma dependente identificada"
+
+  B3:
+    count: 9
+    percentage: 10.8
+    total_value: -19483.30
+    avg_confidence: 0.75
+    meaning: "Pensão para Thais + transferências para família"
+
+  B4:
+    count: 10
+    percentage: 12.0
+    total_value: -2474.89
+    avg_confidence: 0.90
+    meaning: "Serviços (Ana Cristina, jucar) e compras em comércios"
+
+# Notes
+notes:
+  - "B2 (Crianças) = 0: Nenhuma transação identificada como benefício direto de menores neste período"
+  - "Pensão para filhas classificada como B3 (benefício para Thais, a mãe)"
+  - "Alguns nomes (RENATO, CLAUDIA, etc) classificados como B3 com baixa confiança (0.65) - requer confirmação"
+  - "Confiança média geral: 0.84 (boa)"
+  - "73.5% das transações com confiança >= 0.80"

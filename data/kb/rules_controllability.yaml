@@ -1,0 +1,189 @@
+---
+metadata:
+  version: 1.0
+  effective_date: 2026-01-20
+  dimension: controlabilidade
+  description: Controllability classification rules for transaction control analysis
+
+controllability_definitions:
+  G1:
+    name: "Não Controlável"
+    description: "Transações de custo obrigatório que não podem ser evitadas"
+    characteristics:
+      - Impostos e taxas legais (IPVA, licenciamento)
+      - Juros e IOF (consequência de endividamento)
+      - Multas e penalidades
+      - Tarifas bancárias obrigatórias
+    control_level: "Nenhum (ou muito baixo)"
+    examples:
+      - "IPVA anual"
+      - "Multa de trânsito"
+      - "IOF sobre operação"
+      - "Juros de limite de crédito"
+
+  G2:
+    name: "Parcialmente Controlável"
+    description: "Transações necessárias mas com opções de otimização"
+    characteristics:
+      - Serviços essenciais com opção de reduzir (ex: trocar plano)
+      - Seguros obrigatórios ou essenciais (possibilidade de mudar cobertura)
+      - Contas fixas (energia, telecom) com possibilidade de negociar
+      - Transações que podem ser reduzidas mas não eliminadas
+    control_level: "Médio (otimização possível)"
+    examples:
+      - "Plano de telecom (VIVO, OI)"
+      - "Conta de energia (ELETROPAULO)"
+      - "Seguro de vida/veículo"
+      - "Plano de internet variável"
+
+  G3:
+    name: "Totalmente Controlável"
+    description: "Transações discricionárias que podem ser evitadas ou reduzidas"
+    characteristics:
+      - Entretenimento e lazer (assinaturas, shows)
+      - Transferências PIX/TED (destino e valor a critério)
+      - Compras com cartão de crédito
+      - Receitas (podem ser aumentadas/reduzidas)
+      - Pagamentos opcionais
+    control_level: "Alto (pode-se evitar ou reduzir)"
+    examples:
+      - "Streaming (SPOTIFY, DISNEY, GLOBO)"
+      - "PIX para terceiros"
+      - "Compras e despesas"
+      - "Depósitos em conta"
+
+category_controllability_mapping:
+  # G1: Não controlável
+  Impostos:
+    controllability: G1
+    descricao: "Não controlável"
+    definicao: "Impostos e taxas obrigatórias"
+    possibilidade_reducao: "Nenhuma (obrigatório)"
+
+  Taxas Bancárias:
+    controllability: G1
+    descricao: "Não controlável"
+    definicao: "Tarifas e IOF do banco"
+    possibilidade_reducao: "Mínima (consequência de operações)"
+
+  # G2: Parcialmente controlável
+  Contas Fixas:
+    controllability: G2
+    descricao: "Parcialmente controlável"
+    definicao: "Serviços essenciais com opção de otimização"
+    possibilidade_reducao: "Sim (trocar plano/fornecedor)"
+
+  Seguros:
+    controllability: G2
+    descricao: "Parcialmente controlável"
+    definicao: "Seguros obrigatórios ou essenciais"
+    possibilidade_reducao: "Média (mudar cobertura)"
+
+  # G3: Totalmente controlável
+  Lazer:
+    controllability: G3
+    descricao: "Totalmente controlável"
+    definicao: "Entretenimento e lazer"
+    possibilidade_reducao: "Sim (cancelar assinatura)"
+
+  Receitas:
+    controllability: G3
+    descricao: "Totalmente controlável"
+    definicao: "Entradas financeiras"
+    possibilidade_reducao: "Sim (pode aumentar/reduzir)"
+
+  Transferências:
+    controllability: G3
+    descricao: "Totalmente controlável"
+    definicao: "Transferências e PIX"
+    possibilidade_reducao: "Sim (a critério)"
+
+  Pagamentos:
+    controllability: G3
+    descricao: "Totalmente controlável"
+    definicao: "Pagamentos e transferências"
+    possibilidade_reducao: "Sim (negociar prazos)"
+
+  Cartão de Crédito:
+    controllability: G3
+    descricao: "Totalmente controlável"
+    definicao: "Transações com cartão"
+    possibilidade_reducao: "Sim (reduzir compras)"
+
+# Refinement rules: memo patterns override category
+refinement_rules:
+  # Force G1 for mandatory obligations
+  - pattern: "IPVA|LICENCIAMENTO|MULTA"
+    controllability: G1
+    descricao: "Não controlável"
+    razao: "Obrigações legais"
+
+  - pattern: "IOF|JUROS LIMITE|TARIFA"
+    controllability: G1
+    descricao: "Não controlável"
+    razao: "Custo obrigatório do serviço"
+
+  # Force G2 for essential services with optimization
+  - pattern: "VIVO|ELETROPAULO|OI|INTERNET"
+    controllability: G2
+    descricao: "Parcialmente controlável"
+    razao: "Possibilidade de mudar plano/fornecedor"
+
+  - pattern: "PRUDENTIAL|SEGUROS"
+    controllability: G2
+    descricao: "Parcialmente controlável"
+    razao: "Possibilidade de mudar cobertura"
+
+  # Force G3 for discretionary spending
+  - pattern: "SPOTIFY|DISNEY|GLOBO|PRIME|STREAMING"
+    controllability: G3
+    descricao: "Totalmente controlável"
+    razao: "Assinatura discricionária"
+
+  - pattern: "PIX|TED|TRANSF"
+    controllability: G3
+    descricao: "Totalmente controlável"
+    razao: "Transferência discricionária"
+
+# Recurrence × Controllability interaction
+recurrence_adjustment:
+  R1:  # Fixed recurrence
+    adjustment: "+0.05"
+    reason: "Fixed patterns offer predictability, easier to plan/change"
+    implication: "Higher confidence in controllability assessment"
+
+  R2:  # Variable recurrence
+    adjustment: "none"
+    reason: "Variable patterns still follow patterns, assess as-is"
+    implication: "Medium confidence in controllability"
+
+  R3:  # Sporadic
+    adjustment: "-0.05"
+    reason: "Sporadic events unpredictable, harder to control"
+    implication: "Lower confidence in controllability assessment"
+
+# Strategic insights
+strategic_insights:
+  opportunity_areas:
+    - "G3 (Discretionary): PIX transfers = 74% of controllable spend"
+    - "G2 (Partial): Telecom/Insurance = 16% of total spend, optimization potential"
+    - "G1 (Fixed): Only 10% of spend, but mandatory"
+
+  optimization_recommendations:
+    - "Review streaming subscriptions (G3 + R1 = high priority)"
+    - "Negotiate telecom/energy plans (G2 + R2 = medium priority)"
+    - "Reduce discretionary PIX transfers (G3 + R2 = high volume)"
+    - "Accept G1 costs as baseline (no control possible)"
+
+  priority_actions:
+    priority_1:
+      - "Cancel unused streaming (SPOTIFY, DISNEY, GLOBO)"
+      - "Impact: -R$150-200/mês"
+
+    priority_2:
+      - "Renegotiate telecom plans (VIVO FIXO, ELETROPAULO)"
+      - "Impact: -R$50-100/mês"
+
+    priority_3:
+      - "Reduce discretionary PIX transfers"
+      - "Impact: Variable, depends on goals"

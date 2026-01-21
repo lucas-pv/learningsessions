@@ -1,0 +1,97 @@
+metadata:
+  version: "1.0"
+  effective_date: "2026-01-20"
+  description: "Category classification rules for financial transactions"
+
+category_rules:
+  # Seguros / Prudential
+  - id: prudential_seg
+    match: { type: contains, value: "PRUDENTIAL SEG" }
+    set:  { categoria: "Seguros", conf: 0.95, reason: "Regra: Prudential (débito automático)" }
+
+  # Telecom
+  - id: vivo
+    match: { type: contains, value: "VIVO" }
+    set:  { categoria: "Contas Fixas", conf: 0.90, reason: "Regra: VIVO" }
+
+  # Streaming
+  - id: netflix
+    match: { type: contains, value: "NETFLIX" }
+    set:  { categoria: "Lazer", conf: 0.90, reason: "Regra: Netflix" }
+
+  # Energia
+  - id: eletropaulo
+    match: { type: contains, value: "ELETROPAULO" }
+    set:  { categoria: "Contas Fixas", conf: 0.90, reason: "Regra: Eletropaulo" }
+
+  # Taxas bancárias
+  - id: iof
+    match: { type: contains, value: "IOF" }
+    set:  { categoria: "Taxas Bancárias", conf: 0.95, reason: "Regra: IOF" }
+
+  - id: juros_limite
+    match: { type: contains, value: "JUROS LIMITE" }
+    set:  { categoria: "Taxas Bancárias", conf: 0.95, reason: "Regra: Juros limite" }
+
+  # Cartão / fatura (padrão do seu extrato)
+  - id: fatura_pers_infinite
+    match: { type: contains, value: "PERS INFINIT" }
+    set:  { categoria: "Cartão de Crédito", conf: 0.90, reason: "Regra: PERS INFINIT (fatura)" }
+
+  # Depósitos (receitas)
+  - id: deposito_atm
+    match: { type: contains, value: "DEP DINHEIRO ATM" }
+    set:  { categoria: "Receitas", conf: 0.85, reason: "Regra: Depósito ATM" }
+
+  # Pagamento de títulos/boletos
+  - id: pag_tit
+    match: { type: contains, value: "PAG TIT" }
+    set:  { categoria: "Pagamentos", conf: 0.85, reason: "Regra: Pagamento de título" }
+
+  # PIX (transferências/pagamentos via PIX)
+  - id: pix
+    match: { type: contains, value: "PIX" }
+    set:  { categoria: "Transferências", conf: 0.80, reason: "Regra: PIX" }
+  # TED (transferência eletrônica disponível)
+  - id: ted
+    match: { type: contains, value: "TED" }
+    set:  { categoria: "Transferências", conf: 0.80, reason: "Regra: TED" }
+
+  # Streaming: Spotify
+  - id: spotify
+    match: { type: contains, value: "SPOTIFY" }
+    set:  { categoria: "Lazer", conf: 0.90, reason: "Regra: Spotify" }
+
+  # Streaming: Globo
+  - id: globo
+    match: { type: contains, value: "GLOBO" }
+    set:  { categoria: "Lazer", conf: 0.90, reason: "Regra: Globo" }
+
+  # Streaming: Disney
+  - id: disney
+    match: { type: contains, value: "DISNEY" }
+    set:  { categoria: "Lazer", conf: 0.90, reason: "Regra: Disney Plus" }
+
+  # Boletos diversos
+  - id: boleto_geral
+    match: { type: contains, value: "BOLETO" }
+    set:  { categoria: "Contas Fixas", conf: 0.80, reason: "Regra: Boleto (Conta Fixa)" }
+
+  # Multa/Licenciamento de veículo
+  - id: veiculo_multa
+    match: { type: contains, value: "MULTA DE" }
+    set:  { categoria: "Impostos", conf: 0.90, reason: "Regra: Multa de veículo" }
+
+  - id: veiculo_licenciamento
+    match: { type: contains, value: "LICENCIAMENTO" }
+    set:  { categoria: "Impostos", conf: 0.90, reason: "Regra: Licenciamento de veículo" }
+
+  # Consórcio
+  - id: consorcio
+    match: { type: contains, value: "CONSORCIO" }
+    set:  { categoria: "Empréstimos", conf: 0.85, reason: "Regra: Pagamento de consórcio" }
+
+  # Depósito genérico (para capturar "DEP DIN ATM N  ...")
+  - id: deposito_generico
+    match: { type: contains, value: "DEP DIN" }
+    set:  { categoria: "Receitas", conf: 0.85, reason: "Regra: Depósito" }

@@ -1,0 +1,118 @@
+---
+metadata:
+  version: 1.0
+  effective_date: 2026-01-20
+  dimension: recorrencia
+  description: Recurrence detection rules for transaction classification
+
+recurrence_rules:
+  # Fixa recorrente (R1) - Same amount, regular intervals
+  fixed_patterns:
+    - pattern: "DEP DINHEIRO"
+      recorrencia: R1
+      descricao: "Depósito regular"
+      frequencia: mensal
+    - pattern: "SPOTIFY|DISNEY|GLOBO|PRIME"
+      recorrencia: R1
+      descricao: "Streaming mensal"
+      frequencia: mensal
+    - pattern: "VIVO FIXO|ELETROPAULO|OI FIXO"
+      recorrencia: R1
+      descricao: "Serviço fixo mensal"
+      frequencia: mensal
+
+  # Variável recorrente (R2) - Regular intervals, varying amounts
+  variable_patterns:
+    - pattern: "PRUDENTIAL|BRADESCO SEGUROS"
+      recorrencia: R2
+      descricao: "Seguro periódico"
+      frequencia: variável
+    - pattern: "PAG TIT|INT PAG|JUROS LIMITE"
+      recorrencia: R2
+      descricao: "Pagamento periódico"
+      frequencia: variável
+    - pattern: "IOF|TARIFA BANCARIA"
+      recorrencia: R2
+      descricao: "Taxa bancária"
+      frequencia: variável
+    - pattern: "PIX TRANSF"
+      recorrencia: R2
+      descricao: "Transferência PIX"
+      frequencia: variável
+
+  # Pontual (R3) - Isolated or sporadic occurrences
+  sporadic_patterns:
+    - pattern: "MULTA|PAGTO MULTA"
+      recorrencia: R3
+      descricao: "Multa ou penalidade"
+      frequencia: esporádico
+    - pattern: "LICENCIAMENTO"
+      recorrencia: R3
+      descricao: "Licenciamento anual"
+      frequencia: anual
+    - pattern: "IPVA"
+      recorrencia: R3
+      descricao: "IPVA anual"
+      frequencia: anual
+
+# Frequency estimation rules
+frequency_estimation:
+  min_days_between: 1
+  max_days_between: 400
+  tolerance_days: 5
+  thresholds:
+    weekly: 7
+    biweekly: 14
+    monthly: 32
+    quarterly: 100
+    annual: 365
+
+# Confidence scoring
+confidence:
+  base_score_r1: 0.75  # Base confidence for R1
+  base_score_r2: 0.70  # Base confidence for R2
+  base_score_r3: 0.85  # Base confidence for R3
+  
+  multipliers:
+    multiple_occurrences: 0.05  # +5% per additional occurrence
+    pattern_match: 0.05         # +5% if regex pattern matches
+    consistent_amount: 0.10     # +10% if amount variance < 5%
+    consistent_interval: 0.05   # +5% if intervals consistent
+
+# Category × Recurrence mapping (heuristics)
+category_recurrence_mapping:
+  Receitas:
+    expected: [R1, R3]
+    reason: "Income may be regular salary (R1) or occasional (R3)"
+  
+  Contas Fixas:
+    expected: [R2]
+    reason: "Fixed expenses typically recur with minor variations"
+  
+  Lazer:
+    expected: [R1, R2]
+    reason: "Subscriptions (R1) or occasional entertainment (R2/R3)"
+  
+  Seguros:
+    expected: [R2]
+    reason: "Insurance premiums recur with possible value changes"
+  
+  Pagamentos:
+    expected: [R2, R3]
+    reason: "Regular bill payments (R2) or occasional transfers (R3)"
+  
+  Transferências:
+    expected: [R2, R3]
+    reason: "PIX may be regular or sporadic"
+  
+  Taxas Bancárias:
+    expected: [R2]
+    reason: "Monthly fees with variations"
+  
+  Impostos:
+    expected: [R3]
+    reason: "Annual taxes or sporadic payments"
+  
+  Cartão de Crédito:
+    expected: [R2, R3]
+    reason: "Regular charges or specific transactions"
